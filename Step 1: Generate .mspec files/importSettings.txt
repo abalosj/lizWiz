@@ -1,0 +1,16 @@
+Visible & UV
+Same photo
+1
+25,80
+0
+0
+0
+Manual Align
+16
+1
+0.005
+1
+RAW Photo
+Linear Normalised Reflectance Stack
+filfolensis
+1
