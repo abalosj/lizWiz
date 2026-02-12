@@ -19,6 +19,11 @@
 //   - ROI sets (ZIP)
 //   - Binary masks and particle analysis tables (PNG, CSV)
 //   - Pattern measurements with user-chosen adaptive thresholding
+//
+// AUTHORS:
+//   - Javier Abalos (Original)
+//   - Halley Cano-Fernández
+//
 // =====================================================================================
 
 
@@ -1608,4 +1613,5 @@ macro "Multispectral Lizard Wizard (Launcher)" {
     } else {
         runLatWizard();
     }
+
 }
