@@ -1,7 +1,7 @@
 # lizWiz pipeline
 Pipeline for the analysis of multispectral images using both the MICAtoolbox plugin for ImageJ and R.
 
-<img width="1024" height="1024" alt="ChatGPT Image Feb 12, 2026, 07_52_58 PM" src="https://github.com/user-attachments/assets/4f6f8dcb-f1c7-4278-a064-8f36a168846e" />
+<img width="1024" height="1024" alt="ChatGPT Image Feb 12, 2026, 08_03_05 PM" src="https://github.com/user-attachments/assets/ba4d527c-39f4-4b0f-a76a-1fd098b8437b" />
 
 ## Workflow
 
