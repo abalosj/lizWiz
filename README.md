@@ -223,6 +223,8 @@ lizWiz (Multispectral Lizard Wizard) is an ImageJ macro designed to process mult
 
 The workflow operates in a device-independent and receiver-independent colour space through cone-mapping models generated in MICAtoolbox.
 
+However, before running lizWiz, the user needs to generate a cone-mapping function.
+
 ---
 
 ### 2.2. Examining the Code
@@ -283,7 +285,12 @@ May be useful when:
 - Ensuring strict compatibility with older datasets
 
 ---
-### 2.4.1. Generating Cone-Mapping Models
+
+### 2.5. Necessary steps before running lizWiz
+
+### 2.5.1. Generating Cone-Mapping Models
+
+---
 
 We use the method described by **Troscianko & Stevens (2015)** and implemented in MICAtoolbox.
 
@@ -328,7 +335,7 @@ R² > 0.99 per channel
 
 ---
 
-### 2.4.2. Step-by-Step: Creating a Cone-Mapping Model in MICA
+### 2.5.2. Step-by-Step: Creating a Cone-Mapping Model in MICA
 
 
 Official documentation:  
