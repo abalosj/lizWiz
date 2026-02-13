@@ -283,11 +283,6 @@ May be useful when:
 - Ensuring strict compatibility with older datasets
 
 ---
-
-## 2.5. Required Files for lizWiz
-
----
-
 ### 2.4.1. Generating Cone-Mapping Models
 
 We use the method described by **Troscianko & Stevens (2015)** and implemented in MICAtoolbox.
@@ -333,10 +328,96 @@ R² > 0.99 per channel
 
 ---
 
+### 2.4.2. Step-by-Step: Creating a Cone-Mapping Model in MICA
 
 
+Official documentation:  
+https://www.empiricalimaging.com/knowledge-base/spectral-sensitivity-based-cone-catch-models/
+
+#### Step 1 — Camera Sensitivities
+
+Copy spectral sensitivity `.csv` files into:
+
+ImageJ\plugins\Cone Mapping\Cameras
 
 
+For VIS and UV+VIS calibration:
+
+- `Olympus_0_Silver_Novoflex_300-700.csv`
+- `Olympus_Silver_Novoflex_400-700.csv`
+
+---
+
+#### Step 2 — Receptor Sensitivities
+
+Copy receptor `.csv` files into:
+
+Plugins > micaToolbox > Camera Calibration > Generate Cone Mapping Model from Spectral Sensitivities
+
+
+Ensure wavelength ranges match (e.g., 300–700 nm).
+
+---
+
+#### Step 3 — Key Parameters
+
+- **Photography Illuminant**
+  - Light under which photos were taken (D65)
+
+- **Model Illuminant**
+  - Light under which cone-catch will be simulated
+  - D65 used here for consistency
+ 
+- **Interactions = 3**
+- **Polynomial level = 1**
+
+Rationale:
+- All images were taken outdoors
+- Avoided dawn and dusk lighting conditions
+- Ensures standard daylight calibration
+
+This configuration:
+
+- Achieves R² > 0.99
+- Maintains image processing time ~1 second per image
+
+Increasing model complexity may slightly improve accuracy but drastically increases processing time.
+
+<img width="498" height="411" alt="image" src="https://github.com/user-attachments/assets/54cdabd5-343f-4dab-aa6d-28fd9c1c42c3" />
+
+---
+
+#### Step 4 — Output Location
+
+Generated models are stored in:
+
+ImageJ\plugins\Cone Models
+
+Each model includes:
+- `.java` file
+- `.class` file
+
+Verify both files exist before proceeding.
+
+---
+
+#### Step 5 — Applying the Cone Mapping Model
+
+To convert a `.mspec` image:
+
+Select the desired cone-mapping model.
+
+MICA will request handling options for:
+
+- Low pixel values (sensor noise)
+- Negative pixel values (non-biological artefacts)
+
+Default settings are recommended.
+
+The output is a new image stack with:
+- One layer per receptor channel
+
+<img width="811" height="448" alt="image" src="https://github.com/user-attachments/assets/4865ac1c-2506-4510-8df8-f5102ad5572d" />
 
 
 
