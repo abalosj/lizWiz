@@ -286,7 +286,7 @@ May be useful when:
 
 ---
 
-### 2.5. Necessary steps before running lizWiz
+### 2.5. Turning camera colour-channels into objective/ecologically relevant colour channels
 
 ### 2.5.1. Generating Cone-Mapping Models
 
