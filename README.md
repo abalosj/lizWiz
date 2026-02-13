@@ -44,3 +44,372 @@ The workflow consists of three main steps:
 - Dataframe with:
   - One row per individual
   - Standardized column names indicating ROI, colour cluster, colour channel, and reliability
+
+---
+
+
+## 1.1. Step 1: Overview
+## Generate multispectral images (.mspec) – *ImageJ*
+
+In this step we use **MICAtoolbox** in ImageJ to normalize, calibrate, and align paired VIS + UV photographs (RAW format).
+
+The lizWiz macro requires `.mspec` files generated using:
+
+Plugins > MicaToolbox > Generate Multispectral Image
+
+See the UV+VIS photography protocol in the “Other documents” folder for image acquisition details.
+
+---
+
+### 1.2. Calibration settings
+
+We pair VIS and UV RAW images. Grey standards must appear in the same image as the subject.
+
+We use:
+
+- 25% reflectance standard (grey)
+- 80% reflectance standard (white)
+
+These standards reflect light in a Lambertian diffuse manner.
+
+Recommended settings:
+
+- **Estimating black point** → Checked  
+  - Sets darkest pixels to reflectance = 0  
+  - Improves calibration under field conditions (shadows, glare)
+
+- **Alignment**
+  - Auto-align works for minimal shifts  
+  - Manual alignment preferred for reproducibility
+
+Further documentation:  
+https://www.empiricalimaging.com/knowledge-base/creating-a-calibrated-image/
+
+
+<img width="300" height="650" alt="fig1" src="https://github.com/user-attachments/assets/16db0d21-c957-4871-a9dd-e5210362e692" />
+
+Fig. 1. Generate mspec menu options used for lizWiz pipeline.
+
+---
+
+### 1.3. Naming .mspec files
+
+Use unique identifiers to ensure traceability and simplify parsing in R.
+
+Recommended format:
+
+Year_species_locality_LizardID_ROI_
+
+Example:
+
+2021_pit_bar_e77_d_
+
+ROI codes:
+- d = Dorsal  
+- v = Ventral  
+- l = Left flank  
+- r = Right flank  
+
+Important:
+If a locality was sampled multiple times within the same year, include month in the ID:
+
+- e77Sep  
+- e77June  
+
+This prevents duplicated identifiers downstream.
+
+---
+
+### 1.4. Custom macros (recommended)
+
+Two custom macros (created by Halley) extend MICAtoolbox functionality:
+
+They:
+1. Store grey standard coordinates (improves reproducibility)
+2. Generate a `.txt` file reporting overexposure per image and colour channel
+
+Available versions:
+
+- **Manual version**
+  - Select VIS + UV pairs manually
+  - Name each `.mspec` file individually
+
+- **Batch version**
+  - Runs pre-prepared folders
+  - Uses a separate file listing output names
+  - See: `Instructions_batch_mspecs.docx`
+
+---
+
+### 1.5. What is a .mspec file?
+
+MICAtoolbox does not save a multispectral image directly. Instead, it saves a small text file (`.mspec`) containing reconstruction instructions.
+
+It stores:
+
+1. Names of VIS and UV images (must remain in same folder)
+2. Image format (RAW)
+3. Selected channels:
+   - VIS: R, G, B  
+   - UV: R, B  
+   - Reordered as: 1,2,3,5,0,4
+4. Channel labels:
+   - visible:R
+   - visible:G
+   - visible:B
+   - uv:R
+   - uv:B
+5. Grey standard reflectance values (25 and 80)
+6. Alignment method
+7. Alignment coordinates
+
+To load:
+
+Plugins > MicaToolbox > Load Multispectral Image
+
+<img width="4376" height="1644" alt="5channelsUVVIS" src="https://github.com/user-attachments/assets/0a5964bc-54a5-40e3-b0a0-b8a8c554fb66" />
+Fig.2. Five grayscale images corresponding to five colour channels specific to your photographic set-up
+
+---
+
+### 1.6. Image Output Types
+
+When loading a `.mspec`, useful outputs include:
+
+- **Linear Normalised Reflectance Stack**
+  - Five greyscale channels (Fig. 2)
+  - Normalised reflectance values
+  - Used for quantitative analysis
+
+- **Linear Colour Image**
+  - Human-visible
+  - Linear calibrated values
+  - Often appears dark
+
+- **Non-linear Colour Image**
+  - Visually improved
+  - Not suitable for quantitative analysis
+
+- **Non-linear Colour VIS-UV Image**
+  - False-colour VIS+UV composite
+  - Useful for presentations
+  - Spectrally distorted
+
+---
+
+### 1.7. Overexposed images
+
+Search the folder where you generated the new .mspec files
+
+Images where one (typically the UV standard) was overexposed will ge tagged by a .log file specifying the problematic standard(s) and channel(s).
+
+e.g. 
+pit_2025_bar_nf03_d_ VI  80% standard over-exposed in the R channel
+pit_2025_bar_nf03_d_ UV  80% standard over-exposed in the R channel
+
+Advice: Erase the .mspec files of overexposed images and generate new ones using only the 25% standard.
+
+---
+
+
+## 2.1. Step 2. Overview 
+## Processing the `.mspec` Files with lizWiz (ImageJ)
+
+lizWiz (Multispectral Lizard Wizard) is an ImageJ macro designed to process multispectral `.mspec` images and extract objective measurements of:
+
+- Colour
+- Area
+- Pattern
+
+The workflow operates in a device-independent and receiver-independent colour space through cone-mapping models generated in MICAtoolbox.
+
+---
+
+### 2.2. Examining the Code
+
+The macro is written in ImageJ Macro Language and has been annotated to improve readability.
+
+To inspect the code:
+
+1. Open the `.ijm` file using **Notepad++**
+2. Apply (recommended):
+   - `Settings > Style Configurator > Deep Black`
+   - `Language > J > Javascript`
+
+Documentation for ImageJ Macro Language:  
+https://imagej.net/ij/docs/macro_reference_guide.pdf
+
+---
+
+### 2.3. Installation of lizWiz
+
+Download the following files:
+
+- `lizWiz_mdl.ijm`
+- `lizWiz_DorVen_mdl.ijm`
+- `lizWiz_Lat_mdl.ijm`
+- `MLW_DorVen_legacy.ijm`
+- `MLW_Lat_legacy.ijm`
+
+Copy these files into: ImageJ > Plugins
+
+Restart ImageJ (or run `Help > Refresh Menus`).  
+The macros will now appear under the **Plugins** tab.
+
+---
+
+### 2.4. lizWiz Versions
+
+#### `lizWiz_mdl` (recommended)
+
+- Most recent and flexible version
+- Prompts user to select:
+  - Dorsal/Ventral images  
+  - Lateral images
+- Calls the appropriate internal macro automatically
+
+#### Image Types
+
+- **Dorsal / Ventral images**
+  - Single main ROI
+
+- **Lateral images**
+  - Split into two sub-ROIs
+
+#### Legacy versions
+
+May be useful when:
+- Avoiding the second adaptive thresholding run
+- Ensuring strict compatibility with older datasets
+
+---
+
+## 2.5. Required Files for lizWiz
+
+---
+
+### 2.4.1. Generating Cone-Mapping Models
+
+We use the method described by **Troscianko & Stevens (2015)** and implemented in MICAtoolbox.
+
+Cone-mapping converts device-dependent VIS/UV camera values into objective or biologically relevant cone-catch values
+
+Further information in the main document.
+
+### Mapping Models Generated
+
+Two mapping frameworks were created:
+
+#### 1. Objective (Receiver-Independent)
+
+- Four non-overlapping bins:
+  - UW = 300–399 nm  
+  - SW = 400–499 nm  
+  - MW = 500–599 nm  
+  - LW = 600–700 nm  
+
+- Flat sensitivity within each bin
+- Suitable for tetrahedral colour space analyses
+
+#### 2. Ecologically Relevant (Podarcis muralis)
+
+Based on published cone sensitivities:
+- Martin et al. (2015)
+- de la Cruz et al. (2023)
+
+Converted channels:
+- u, s, m, l
+
+### Mapping Accuracy
+
+Accuracy is measured as:
+   - Correlation (R²) between:
+     - Direct cone-catch estimates  
+     - Cone-catch values predicted from camera response
+     - 
+All mapping models achieved:
+
+R² > 0.99 per channel
+
+---
+
+
+
+
+
+
+
+
+
+
+
+
+## 2.1. Adaptive thresholding in MICAtoolbox
+
+Adaptive thresholding is used to segment colour clusters within a ROI in the subject's body (e.g., creating a melanin cluster made of disjointed blobs within the dorsal ROI).  
+
+Unlike a global threshold (one value for the whole image), adaptive thresholding (AT) calculates a local threshold for each pixel based on its neighbourhood. 
+
+This makes AT robust to shadows, gradients, and lighting heterogeneity, which are common in field photography.
+
+---
+
+### 2.1.1. How Adaptive Thresholding Works
+
+Adaptive Thresholding (AT) in this workflow operates using two spatial scales and a contrast threshold.
+
+Three key parameters control its behaviour:
+
+1. High pass: Large radius blur
+2. Low-pass: Small radius blur
+3. Threshold: Cut-off value below which pixels will be considered different from surroundings.
+
+Worflow:
+
+1. The image is blurred at a large spatial scale (**High-pass** parameter).
+2. The image is blurred at a smaller spatial scale (**Low-pass** parameter).
+3. The two blurred images are divided to produce a locally normalised contrast image (Low-pass/High-pass).
+4. The resulting ratio image is segmented using the **Threshold** value.
+
+Conceptually:
+
+R(x,y) = (Small-scale blur) / (Large-scale blur)
+
+Pixels are classified as dark or light depending on whether this ratio crosses the selected threshold.
+
+Local pixel value < Threshold = Included in colour cluster (e.g. UV or Mel)
+
+Local pixel value > Threshold = Joined with neighbouring pixels.
+
+---
+
+### 2.1.2. Parameter Effects
+
+Default values used in legacy lizWiz versions:
+- High-pass = 36
+- Low-pass = 16
+- Threshold = 0.9
+
+All three parameters regulate sensitivity to fine-scale contrast.
+
+Reducing any parameter increases sensitivity to small intensity differences,
+resulting in higher fragmentation of dark areas.
+
+Increasing any parameter reduces sensitivity to fine-scale variation,
+resulting in smoother segmentation and fusion of neighbouring dark regions.
+
+If you are having trouble to make lizWiz detect small-scale details:
+- Decrease Low-Pass value
+
+If lizWiz is fragmenting patterns to much (troubles detecting large-scale pattern):
+- Increase High-Pass value
+
+For reproducibility:
+
+- Keep parameter values constant within a dataset.
+- OR:
+- Report exact values in methods.
+
+<img width="1994" height="2742" alt="ATparameters" src="https://github.com/user-attachments/assets/78651fac-47e2-4293-9ab7-8a1fc3b091c0" />
+
+---
