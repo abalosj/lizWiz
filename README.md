@@ -298,6 +298,8 @@ Cone-mapping converts device-dependent VIS/UV camera values into objective or bi
 
 Further information in the main document.
 
+---
+
 #### 2.4.2. Mapping Models Generated
 
 Two mapping frameworks were created:
@@ -337,6 +339,7 @@ R² > 0.99 per channel
 
 #### 2.4.4. Step-by-Step: Creating a Cone-Mapping Model in MICA
 
+---
 
 Official documentation:  
 https://www.empiricalimaging.com/knowledge-base/spectral-sensitivity-based-cone-catch-models/
@@ -426,8 +429,11 @@ The output is a new image stack with:
 
 <img width="1856" height="989" alt="image" src="https://github.com/user-attachments/assets/604c043f-4d08-4644-b026-737089fbf518" />
 
+---
 
 ### 2.5. Overview of lizWiz Workflow
+
+---
 
 The Multispectral Lizard Wizard (lizWiz) processes all `.mspec` files in a selected input directory and creates one output folder per image in the chosen output directory.
 
@@ -490,6 +496,8 @@ For each image, the macro:
 
 #### 2.5.1. Differences in lizWiz-Lat (Lateral Images)
 
+---
+
 For lateral images, segmentation includes two biologically distinct regions:
 
 - OVS
@@ -519,13 +527,14 @@ For complete technical details, parameter explanations, file naming conventions,
 
 ### 2.6. Further information on Adaptive Thresholding (AT) in MICAtoolbox
 
+---
+
 Adaptive thresholding is used to segment colour clusters within a ROI in the subject's body (e.g., creating a melanin cluster made of disjointed blobs within the dorsal ROI).  
 
 Unlike a global threshold (one value for the whole image), adaptive thresholding (AT) calculates a local threshold for each pixel based on its neighbourhood. 
 
 This makes AT robust to shadows, gradients, and lighting heterogeneity, which are common in field photography.
 
----
 
 #### 2.6.1. How Adaptive Thresholding Works
 
@@ -553,8 +562,6 @@ Pixels are classified as dark or light depending on whether this ratio crosses t
 Local pixel value < Threshold = Included in colour cluster (e.g. UV or Mel)
 
 Local pixel value > Threshold = Joined with neighbouring pixels.
-
----
 
 #### 2.6.2. Parameter Effects
 
@@ -589,6 +596,8 @@ For reproducibility:
 
 ### 2.7. Additional Macros Using lizWiz Output
 
+---
+
 After a full run of the Multispectral Lizard Wizard (lizWiz), the generated annotations (ROIs, masks, scale information) can be reused to perform further automated analyses.
 
 These downstream macros require:
@@ -613,8 +622,6 @@ To ensure reproducibility across users, ROI drawing must follow a standardized d
 
 Many *Podarcis* species display modular body coloration with clear chromatic boundaries between anatomical regions. To maintain consistency, the following ROIs are defined:
 
----
-
 #### 2.8.1. Dorsal Images
 
 **ROI: Dorsum**
@@ -629,8 +636,6 @@ Use:
 
   <img width="869" height="495" alt="image" src="https://github.com/user-attachments/assets/fb66bb20-209d-44b1-9fc6-369ebdae7af8" />
 
----
-
 #### 2.8.2. Ventral Images
 
 **ROI: Ventral surface**
@@ -644,9 +649,6 @@ Use:
 - lizWiz_DorVen_mdl
 
 <img width="886" height="383" alt="image" src="https://github.com/user-attachments/assets/284f273e-e64a-4434-924c-9fae4fd01224" />
-
-
----
 
 #### 2.8.3. Lateral Images
 
@@ -674,7 +676,11 @@ For lateral images:
 - lizWiz_Lat
 - lizWiz_Lat_mdl
 
+---
+
 ### 2.9. Output from lizWiz
+
+---
 
 Each processed `.mspec` image generates one subfolder inside the selected output directory.
 
@@ -684,8 +690,6 @@ mspec_filename + cc
 
 
 The contents depend on whether the image was processed using `lizWiz-DorVen` or `lizWiz-Lat`.
-
----
 
 #### 2.9.1. Output Files — lizWiz-DorVen
 
