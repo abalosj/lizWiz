@@ -7,6 +7,8 @@ Pipeline for the analysis of multispectral images using both the MICAtoolbox plu
 
 The workflow consists of three main steps:
 
+---
+
 ### 1. Generate multispectral images (.mspec) – *ImageJ*
 
 **Input**
@@ -46,7 +48,6 @@ The workflow consists of three main steps:
   - Standardized column names indicating ROI, colour cluster, colour channel, and reliability
 
 ---
-
 
 ## 1. Step 1: Generate multispectral images (.mspec) – *ImageJ*
 ## Overview
@@ -211,7 +212,6 @@ Advice: Erase the .mspec files of overexposed images and generate new ones using
 
 ---
 
-
 ## 2. Step 2. Processing the `.mspec` Files with lizWiz (ImageJ) 
 ## Overview
 
@@ -356,8 +356,6 @@ For VIS and UV+VIS calibration:
 - `Olympus_0_Silver_Novoflex_300-700.csv`
 - `Olympus_Silver_Novoflex_400-700.csv`
 
----
-
 ##### Step 2 — Receptor Sensitivities
 
 Copy receptor `.csv` files into:
@@ -366,8 +364,6 @@ Plugins > micaToolbox > Camera Calibration > Generate Cone Mapping Model from Sp
 
 
 Ensure wavelength ranges match (e.g., 300–700 nm).
-
----
 
 ##### Step 3 — Key Parameters
 
@@ -395,8 +391,6 @@ Increasing model complexity may slightly improve accuracy but drastically increa
 
 <img width="498" height="411" alt="image" src="https://github.com/user-attachments/assets/54cdabd5-343f-4dab-aa6d-28fd9c1c42c3" />
 
----
-
 ##### Step 4 — Output Location
 
 Generated models are stored in:
@@ -408,8 +402,6 @@ Each model includes:
 - `.class` file
 
 Verify both files exist before proceeding.
-
----
 
 ##### Step 5 — Applying the Cone Mapping Model
 
@@ -432,8 +424,6 @@ The output is a new image stack with:
 ---
 
 ### 2.5. Overview of lizWiz Workflow
-
----
 
 The Multispectral Lizard Wizard (lizWiz) processes all `.mspec` files in a selected input directory and creates one output folder per image in the chosen output directory.
 
