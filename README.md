@@ -48,7 +48,7 @@ The workflow consists of three main steps:
 ---
 
 
-## 1.1. Step 1: Generate multispectral images (.mspec) – *ImageJ*
+## 1. Step 1: Generate multispectral images (.mspec) – *ImageJ*
 ## Overview
 
 In this step we use **MICAtoolbox** in ImageJ to normalize, calibrate, and align paired VIS + UV photographs (RAW format).
@@ -61,7 +61,7 @@ See the UV+VIS photography protocol in the “Other documents” folder for imag
 
 ---
 
-### 1.2. Calibration settings
+### 1.1. Calibration settings
 
 We pair VIS and UV RAW images. Grey standards must appear in the same image as the subject.
 
@@ -92,7 +92,7 @@ Fig. 1. Generate mspec menu options used for lizWiz pipeline.
 
 ---
 
-### 1.3. Naming .mspec files
+### 1.2. Naming .mspec files
 
 Use unique identifiers to ensure traceability and simplify parsing in R.
 
@@ -120,7 +120,7 @@ This prevents duplicated identifiers downstream.
 
 ---
 
-### 1.4. Custom macros (recommended)
+### 1.3. Custom macros (recommended)
 
 Two custom macros (created by Halley) extend MICAtoolbox functionality:
 
@@ -141,7 +141,7 @@ Available versions:
 
 ---
 
-### 1.5. What is a .mspec file?
+### 1.4. What is a .mspec file?
 
 MICAtoolbox does not save a multispectral image directly. Instead, it saves a small text file (`.mspec`) containing reconstruction instructions.
 
@@ -172,7 +172,7 @@ Fig.2. Five grayscale images corresponding to five colour channels specific to y
 
 ---
 
-### 1.6. Image Output Types
+### 1.5. Image Output Types
 
 When loading a `.mspec`, useful outputs include:
 
@@ -197,7 +197,7 @@ When loading a `.mspec`, useful outputs include:
 
 ---
 
-### 1.7. Overexposed images
+### 1.6. Overexposed images
 
 Search the folder where you generated the new .mspec files
 
@@ -212,7 +212,7 @@ Advice: Erase the .mspec files of overexposed images and generate new ones using
 ---
 
 
-## 2.1. Step 2. Processing the `.mspec` Files with lizWiz (ImageJ) 
+## 2. Step 2. Processing the `.mspec` Files with lizWiz (ImageJ) 
 ## Overview
 
 lizWiz (Multispectral Lizard Wizard) is an ImageJ macro designed to process multispectral `.mspec` images and extract objective measurements of:
@@ -227,7 +227,7 @@ However, before running lizWiz, the user needs to generate a cone-mapping functi
 
 ---
 
-### 2.2. Examining the Code
+### 2.1. Examining the Code
 
 The macro is written in ImageJ Macro Language and has been annotated to improve readability.
 
@@ -243,7 +243,7 @@ https://imagej.net/ij/docs/macro_reference_guide.pdf
 
 ---
 
-### 2.3. Installation of lizWiz
+### 2.2. Installation of lizWiz
 
 Download the following files:
 
@@ -260,7 +260,7 @@ The macros will now appear under the **Plugins** tab.
 
 ---
 
-### 2.4. lizWiz Versions
+### 2.3. lizWiz Versions
 
 #### `lizWiz_mdl` (recommended)
 
@@ -286,9 +286,9 @@ May be useful when:
 
 ---
 
-### 2.5. Turning camera colour-channels into objective/ecologically relevant colour channels
+### 2.4. Turning camera colour-channels into objective/ecologically relevant colour channels
 
-### 2.5.1. Generating Cone-Mapping Models
+#### 2.4.1. Generating Cone-Mapping Models
 
 ---
 
@@ -298,11 +298,11 @@ Cone-mapping converts device-dependent VIS/UV camera values into objective or bi
 
 Further information in the main document.
 
-### Mapping Models Generated
+#### 2.4.2. Mapping Models Generated
 
 Two mapping frameworks were created:
 
-#### 1. Objective (Receiver-Independent)
+##### 1. Objective (Receiver-Independent)
 
 - Four non-overlapping bins:
   - UW = 300–399 nm  
@@ -313,7 +313,7 @@ Two mapping frameworks were created:
 - Flat sensitivity within each bin
 - Suitable for tetrahedral colour space analyses
 
-#### 2. Ecologically Relevant (Podarcis muralis)
+##### 2. Ecologically Relevant (Podarcis muralis)
 
 Based on published cone sensitivities:
 - Martin et al. (2015)
@@ -322,7 +322,7 @@ Based on published cone sensitivities:
 Converted channels:
 - u, s, m, l
 
-### Mapping Accuracy
+#### 2.4.3. Mapping Accuracy
 
 Accuracy is measured as:
    - Correlation (R²) between:
@@ -335,13 +335,13 @@ R² > 0.99 per channel
 
 ---
 
-### 2.5.2. Step-by-Step: Creating a Cone-Mapping Model in MICA
+#### 2.4.4. Step-by-Step: Creating a Cone-Mapping Model in MICA
 
 
 Official documentation:  
 https://www.empiricalimaging.com/knowledge-base/spectral-sensitivity-based-cone-catch-models/
 
-#### Step 1 — Camera Sensitivities
+##### Step 1 — Camera Sensitivities
 
 Copy spectral sensitivity `.csv` files into:
 
@@ -355,7 +355,7 @@ For VIS and UV+VIS calibration:
 
 ---
 
-#### Step 2 — Receptor Sensitivities
+##### Step 2 — Receptor Sensitivities
 
 Copy receptor `.csv` files into:
 
@@ -366,7 +366,7 @@ Ensure wavelength ranges match (e.g., 300–700 nm).
 
 ---
 
-#### Step 3 — Key Parameters
+##### Step 3 — Key Parameters
 
 - **Photography Illuminant**
   - Light under which photos were taken (D65)
@@ -394,7 +394,7 @@ Increasing model complexity may slightly improve accuracy but drastically increa
 
 ---
 
-#### Step 4 — Output Location
+##### Step 4 — Output Location
 
 Generated models are stored in:
 
@@ -408,7 +408,7 @@ Verify both files exist before proceeding.
 
 ---
 
-#### Step 5 — Applying the Cone Mapping Model
+##### Step 5 — Applying the Cone Mapping Model
 
 To convert a `.mspec` image:
 
@@ -427,7 +427,7 @@ The output is a new image stack with:
 <img width="1856" height="989" alt="image" src="https://github.com/user-attachments/assets/604c043f-4d08-4644-b026-737089fbf518" />
 
 
-### 2.6. Overview of lizWiz Workflow
+### 2.5. Overview of lizWiz Workflow
 
 The Multispectral Lizard Wizard (lizWiz) processes all `.mspec` files in a selected input directory and creates one output folder per image in the chosen output directory.
 
@@ -488,7 +488,7 @@ For each image, the macro:
 
 ---
 
-#### 2.6.1. Differences in lizWiz-Lat (Lateral Images)
+#### 2.5.1. Differences in lizWiz-Lat (Lateral Images)
 
 For lateral images, segmentation includes two biologically distinct regions:
 
