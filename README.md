@@ -674,6 +674,183 @@ For lateral images:
 - lizWiz_Lat
 - lizWiz_Lat_mdl
 
+### 2.9. Output from lizWiz
+
+Each processed `.mspec` image generates one subfolder inside the selected output directory.
+
+Subfolder name format:
+
+mspec_filename + cc
 
 
+The contents depend on whether the image was processed using `lizWiz-DorVen` or `lizWiz-Lat`.
+
+---
+
+#### 2.9.1. Output Files — lizWiz-DorVen
+
+Each analysed dorsal or ventral image generates **10 files** inside its output subfolder.
+
+Inside this subfolder, there will be another folder called `pattern_measurements` with results from user-customised AT.
+
+##### 1. Scale Bar and Log File
+
+mspec_filename_Scale Bar_pixelDistance_mmDistance.txt
+
+Contains:
+
+- Cone-mapping model used
+- Scale calibration (pixels → mm)
+- Whether UV and Mel particles passed size filters
+- Whether overlap between UV and Mel contours was detected
+
+<img width="841" height="340" alt="image" src="https://github.com/user-attachments/assets/426d482d-c7a2-4655-a1c6-bf3192db4469" />
+
+---
+
+##### 2. Binary Masks
+
+Two `.png` images:
+
+- Mel contour mask
+- UV contour mask
+
+These allow:
+
+- Reproducible particle re-analysis
+- Future automated processing
+
+<img width="346" height="154" alt="image" src="https://github.com/user-attachments/assets/3dedb214-003d-43e9-bd82-2af0e0a8ba14" />
+<img width="414" height="154" alt="image" src="https://github.com/user-attachments/assets/ef380fdd-c786-4ecb-ac01-0bfd5043bb34" />
+
+---
+
+##### 3. ROI Area Data
+
+Area_all_rois_*.csv
+
+
+Contains:
+
+- Area (mm²) of all contours
+
+Note: The filename may append `uv.2` because the data are derived from the UV mask, but all ROIs are included.
+
+<img width="751" height="89" alt="image" src="https://github.com/user-attachments/assets/9504520a-f4a6-4dee-99df-1b1701257955" />
+
+---
+
+##### 4. Particle-Level Shape Descriptors
+
+Two files:
+Area_by_particle_mel2.csv
+Area_by_particle_uv.2.csv
+
+Contain per-particle measurements for:
+
+- Area
+- Shape descriptors
+- Morphological metrics
+
+(See ImageJ Analyze > Measure documentation for descriptor definitions.)
+
+<img width="886" height="76" alt="image" src="https://github.com/user-attachments/assets/97c7ce6d-ca62-48cd-8219-c7bf10f63a27" />
+
+---
+
+##### 5. Particle Summary Files
+
+Two files:
+Summary_mel2.csv
+Summary_uv.2.csv
+
+Contain:
+
+- Mean shape descriptors
+- Particle count (`Count` column)
+
+<img width="886" height="52" alt="image" src="https://github.com/user-attachments/assets/9c1cbebb-7a94-43fb-8ada-7b147161f99c" />
+
+---
+
+##### 6. Colour Data
+
+Colour_*.csv
+
+Contains:
+
+- Mean reflectance values in four bins
+- Standard deviations
+
+<img width="886" height="137" alt="image" src="https://github.com/user-attachments/assets/3b8c27e8-2774-4444-adc6-02f9ab5edbc2" />
+
+---
+
+##### 7. ROI Coordinates
+
+ROI_*.zip
+
+Contains:
+
+- All ROI coordinates
+
+To reload:
+
+- Drag the `.zip` file into ImageJ
+
+---
+
+#### 2.9.2. Output Files — lizWiz-Lat
+
+Lateral images generate **21 files** due to separate processing of:
+
+- OVS region (`_ovs`)
+- Flank region (`_flk`)
+
+<img width="833" height="209" alt="image" src="https://github.com/user-attachments/assets/41abe438-b9c4-47f3-8997-2727f43eaa17" />
+OVS,  showing segmented UV, Mel, and Col clusters.
+
+<img width="886" height="267" alt="image" src="https://github.com/user-attachments/assets/171e54bb-2928-40fb-9816-af565d05c265" />
+Flank, showing segmented UV, Mel, and Col clusters.
+
+---
+
+##### 1️. Separate Output Sets per Region
+
+Each region has its own set of files:
+
+**OVS files include:**
+
+- `Area_all_rois_*_ovs.csv`
+- `Area_by_particle_*_ovs-mel2.csv`
+- `Area_by_particle_*_ovs-uv.2.csv`
+- `Summary_*_ovs-mel2.csv`
+- `Summary_*_ovs-uv.2.csv`
+- `Colour_*_ovs.csv`
+- Binary masks (`*_ovs-mel2.png`, `*_ovs-uv.2.png`)
+
+**Flank files follow the same structure using `_flk` suffix.**
+
+---
+
+### 2. ROI Files
+
+Four ROI files are created:
+
+- `_lat` → whole lateral ROI
+- `_ovs` → outer ventral scales
+- `_flk` → flank
+- Combined ROI file containing all regions
+
+---
+
+### 2.10. Video Tutorials in VIMEO
+
+Dorsal and Ventral Processing:  
+https://vimeo.com/890741391/dfb012b772?share=copy  
+
+Lateral Processing:  
+https://vimeo.com/890630467/b5aa97e359?share=copy  
+
+---
 
