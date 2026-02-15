@@ -517,7 +517,7 @@ For complete technical details, parameter explanations, file naming conventions,
 
 ---
 
-### 2.7. Further information on Adaptive Thresholding (AT) in MICAtoolbox
+### 2.6. Further information on Adaptive Thresholding (AT) in MICAtoolbox
 
 Adaptive thresholding is used to segment colour clusters within a ROI in the subject's body (e.g., creating a melanin cluster made of disjointed blobs within the dorsal ROI).  
 
@@ -527,7 +527,7 @@ This makes AT robust to shadows, gradients, and lighting heterogeneity, which ar
 
 ---
 
-### 2.7.1. How Adaptive Thresholding Works
+#### 2.6.1. How Adaptive Thresholding Works
 
 Adaptive Thresholding (AT) in this workflow operates using two spatial scales and a contrast threshold.
 
@@ -556,7 +556,7 @@ Local pixel value > Threshold = Joined with neighbouring pixels.
 
 ---
 
-### 2.7.2. Parameter Effects
+#### 2.6.2. Parameter Effects
 
 Default values used in legacy lizWiz versions:
 - High-pass = 36
@@ -587,7 +587,7 @@ For reproducibility:
 
 ---
 
-### 2.8. Additional Macros Using lizWiz Output
+### 2.7. Additional Macros Using lizWiz Output
 
 After a full run of the Multispectral Lizard Wizard (lizWiz), the generated annotations (ROIs, masks, scale information) can be reused to perform further automated analyses.
 
@@ -607,7 +607,7 @@ Example applications include:
 
 ---
 
-### 2.9. User Input and ROI Standardization
+### 2.8. User Input and ROI Standardization
 
 To ensure reproducibility across users, ROI drawing must follow a standardized definition.
 
@@ -615,7 +615,7 @@ Many *Podarcis* species display modular body coloration with clear chromatic bou
 
 ---
 
-#### 2.9.1. Dorsal Images
+#### 2.8.1. Dorsal Images
 
 **ROI: Dorsum**
 
@@ -631,7 +631,7 @@ Use:
 
 ---
 
-#### 2.9.2. Ventral Images
+#### 2.8.2. Ventral Images
 
 **ROI: Ventral surface**
 
@@ -648,7 +648,7 @@ Use:
 
 ---
 
-#### 2.9.3. Lateral Images
+#### 2.8.3. Lateral Images
 
 Lateral photographs contain two biologically distinct ROIs:
 
