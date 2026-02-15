@@ -424,7 +424,8 @@ Default settings are recommended.
 The output is a new image stack with:
 - One layer per receptor channel
 
-<img width="811" height="448" alt="image" src="https://github.com/user-attachments/assets/4865ac1c-2506-4510-8df8-f5102ad5572d" />
+<img width="1856" height="989" alt="image" src="https://github.com/user-attachments/assets/604c043f-4d08-4644-b026-737089fbf518" />
+
 
 
 
