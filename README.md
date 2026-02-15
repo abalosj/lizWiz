@@ -808,9 +808,11 @@ Lateral images generate **21 files** due to separate processing of:
 - Flank region (`_flk`)
 
 <img width="833" height="209" alt="image" src="https://github.com/user-attachments/assets/41abe438-b9c4-47f3-8997-2727f43eaa17" />
+
 OVS,  showing segmented UV, Mel, and Col clusters.
 
 <img width="886" height="267" alt="image" src="https://github.com/user-attachments/assets/171e54bb-2928-40fb-9816-af565d05c265" />
+
 Flank, showing segmented UV, Mel, and Col clusters.
 
 ---
@@ -833,7 +835,7 @@ Each region has its own set of files:
 
 ---
 
-### 2. ROI Files
+##### 2. ROI Files
 
 Four ROI files are created:
 
@@ -853,4 +855,112 @@ Lateral Processing:
 https://vimeo.com/890630467/b5aa97e359?share=copy  
 
 ---
+
+## 3. Step 3. Extract and Organize Data from lizWiz Output -- R scripts
+## Overview
+
+Processing the lizWiz output requires two R scripts:
+
+1. `01_eo_outLizWiz_JA_aug25.R`
+   → Extracts all lizWiz output files from containing folder and builds a dataframe with **one row per colour cluster**
+
+2. `02_QC_computeVars_outLizWiz_JA_aug25.R`
+   → Performs quality control, removes non-meaningful stored values, computes descriptive colour variables, and produces a dataframe with **one row per individual**
+
+Script names may change over time, but their logic remains the same.
+
+---
+
+### 3.1. Script 1: Extracting lizWiz Output (One Row per Colour Cluster)  
+### `01_eo_outLizWiz_JA_aug25.R`  
+
+#### 3.1.1. Purpose
+
+Unify the information contained in the `.csv` output files from lizWiz.
+
+The objective here is data extraction and structural validation only.
+
+Do **not** compute derived colour variables at this stage.
+
+The objective here is data extraction and structural validation only.
+
+### 3.1.2. Input for Script 1
+
+All lizWiz output subfolders can be stored in a **single directory**, regardless of:
+
+- Species
+- Year
+- Locality
+- Body region
+
+All necessary metadata are encoded in the filenames.
+
+The key requirement is that `.mspec` filenames were correctly formatted (see naming section).
+
+#### 3.1.3. What Script 1 does:
+
+1. Lists all lizWiz output folders.
+2. Checks for required files:
+   - `Colour_*.csv`
+   - `Area_all_rois_*.csv`
+   - `Summary_*.csv`
+   - ROI files
+3. Extracts:
+   - Mean channel values
+   - Standard deviations
+   - ROI areas
+   - Particle counts
+   - Shape descriptors
+4. Parses metadata from filenames.
+5. Reshapes data into long format:
+   - One row per cluster per ROI.
+6. Appends `unique_identifier`. with format `species_year_locality_bagName` which allows:
+   - Merging across datasets
+   - Linking to behavioural or ecological data
+   - Avoiding duplication
+
+#### 3.1.4. Output of Script 1:
+
+A dataframe with:
+
+  - **One row per ROI and colour cluster**:
+  - Colour cluster (`uv`, `mel`, `col`, `all`).
+  - Per ROI (`l_ovs`, `l_flk`, `r_ovs`, `r_flk`, `v`, `d`). 
+  - 4 colour clusters × 6 ROIs = 24 rows per individual, labelled by `unique_identifier`
+
+---
+
+#### 3.1.5. Critical Checks at This Stage
+
+##### 1. Did all `.mspec` files produce output?
+
+Verify:
+
+- Number of output folders equals number of `.mspec` files.
+- No empty subfolders.
+
+Missing outputs may indicate:
+- Interrupted lizWiz run
+- Adaptive threshold failure
+- Manual skip
+- OVS not drawn properly
+- Naming inconsistencies
+
+---
+
+##### 2. Which lizards lack which ROIs?
+
+Confirm that:
+
+- Each individual has data for all expected ROIs.
+- Missing ROI rows are detected and recorded.
+
+---
+
+
+
+
+
+
+
 
