@@ -48,8 +48,8 @@ The workflow consists of three main steps:
 ---
 
 
-## 1.1. Step 1: Overview
-## Generate multispectral images (.mspec) – *ImageJ*
+## 1.1. Step 1: Generate multispectral images (.mspec) – *ImageJ*
+## Overview
 
 In this step we use **MICAtoolbox** in ImageJ to normalize, calibrate, and align paired VIS + UV photographs (RAW format).
 
@@ -212,8 +212,8 @@ Advice: Erase the .mspec files of overexposed images and generate new ones using
 ---
 
 
-## 2.1. Step 2. Overview 
-## Processing the `.mspec` Files with lizWiz (ImageJ)
+## 2.1. Step 2. Processing the `.mspec` Files with lizWiz (ImageJ) 
+## Overview
 
 lizWiz (Multispectral Lizard Wizard) is an ImageJ macro designed to process multispectral `.mspec` images and extract objective measurements of:
 
@@ -427,13 +427,97 @@ The output is a new image stack with:
 <img width="1856" height="989" alt="image" src="https://github.com/user-attachments/assets/604c043f-4d08-4644-b026-737089fbf518" />
 
 
+### 2.6. Overview of lizWiz Workflow
 
+The Multispectral Lizard Wizard (lizWiz) processes all `.mspec` files in a selected input directory and creates one output folder per image in the chosen output directory.
 
+For each image, the macro:
 
+1. **Checks for prior processing**
+   - If an output folder (`.mspec` name + `cc`) exists, the file is skipped.
+   - Otherwise, a new folder is created.
 
+2. **Loads and converts the image**
+   - Loads the multispectral `.mspec` file.
+   - Applies a cone-mapping function to transform camera values into:
+     - Four non-overlapping wavebands (300–399, 400–499, 500–599, 600–699 nm).
+   - Creates a backup copy of the mapped stack.
 
+3. **User input**
+   - Define scale using the ruler.
+   - Draw main ROI polygon.
+   - Pixels outside ROI are set to `NaN`.
 
-## 2.1. Adaptive thresholding in MICAtoolbox
+4. **Segmentation**
+   - Adaptive thresholding on MW channel → detects melanin contour.
+   - Small particles (< 0.08 mm²) are discarded.
+   - If none pass filter → largest particle retained.
+   - Adaptive thresholding on UV channel → detects UV contour.
+   - Includes contrast enhancement and additional filtering.
+
+5. **Overlap resolution**
+   - If UV and Mel contours overlap:
+     - Overlapping area is reassigned to UV.
+     - Dark skin area stored as `-mel2`.
+     - UV skin area stored as `-uv.2`.
+
+6. **Non-melanin / non-UV area**
+   - Remaining skin area stored as `-col`.
+
+7. **User validation step**
+   - Allows inspection of segmentation.
+   - Can be disabled by commenting out the `waitForUser()` line.
+
+8. **Measurements**
+   - Mean channel values per ROI → `Colour_*.csv`
+   - ROI areas → `Area_all_rois_*.csv`
+   - Particle analysis for Mel and UV:
+     - Per-particle descriptors
+     - Summary statistics
+     - Binary masks saved as `.png`
+   - Log file saved with scale information.
+
+9. **Second segmentation pass**
+   - Uses enlarged ROIs.
+   - Allows user-customised adaptive threshold parameters.
+   - Results saved in `pattern measurements` subfolder.
+
+10. **Cleanup**
+    - Closes all images/tables.
+    - Proceeds to next file.
+
+---
+
+#### 2.6.1. Differences in lizWiz-Lat (Lateral Images)
+
+For lateral images, segmentation includes two biologically distinct regions:
+
+- OVS
+- Flank
+
+After initial segmentation:
+
+1. User draws a polygon separating OVS from Flank.
+2. Macro creates OVS ROI and performs segmentation.
+3. UV and Mel contours detected separately within OVS.
+4. Measurements saved with `_ovs` suffix.
+
+Then:
+
+5. Flank ROI is derived from enlarged LAT ROI minus OVS region.
+6. UV and Mel segmentation performed again.
+7. Measurements saved with `_flk` suffix.
+
+Each region:
+- Stores channel means
+- Stores particle counts and shape descriptors
+- Generates binary masks
+
+For complete technical details, parameter explanations, file naming conventions, and code structure, refer to the full documentation accompanying this repository.
+
+---
+
+### 2.7. Further information on Adaptive Thresholding (AT) in MICAtoolbox
 
 Adaptive thresholding is used to segment colour clusters within a ROI in the subject's body (e.g., creating a melanin cluster made of disjointed blobs within the dorsal ROI).  
 
@@ -443,7 +527,7 @@ This makes AT robust to shadows, gradients, and lighting heterogeneity, which ar
 
 ---
 
-### 2.1.1. How Adaptive Thresholding Works
+### 2.7.1. How Adaptive Thresholding Works
 
 Adaptive Thresholding (AT) in this workflow operates using two spatial scales and a contrast threshold.
 
@@ -472,7 +556,7 @@ Local pixel value > Threshold = Joined with neighbouring pixels.
 
 ---
 
-### 2.1.2. Parameter Effects
+### 2.7.2. Parameter Effects
 
 Default values used in legacy lizWiz versions:
 - High-pass = 36
@@ -502,3 +586,94 @@ For reproducibility:
 <img width="1994" height="2742" alt="ATparameters" src="https://github.com/user-attachments/assets/78651fac-47e2-4293-9ab7-8a1fc3b091c0" />
 
 ---
+
+### 2.8. Additional Macros Using lizWiz Output
+
+After a full run of the Multispectral Lizard Wizard (lizWiz), the generated annotations (ROIs, masks, scale information) can be reused to perform further automated analyses.
+
+These downstream macros require:
+
+- An input folder containing `.mspec` files
+- An input folder containing lizWiz-generated annotations
+- An output folder
+
+No additional user interaction is required.
+
+Example applications include:
+
+- Extracting average cone-catch values for specific visual systems
+- Computing additional pattern metrics
+- Running alternative segmentation workflows using pre-defined ROIs
+
+---
+
+### 2.9. User Input and ROI Standardization
+
+To ensure reproducibility across users, ROI drawing must follow a standardized definition.
+
+Many *Podarcis* species display modular body coloration with clear chromatic boundaries between anatomical regions. To maintain consistency, the following ROIs are defined:
+
+---
+
+#### 2.9.1. Dorsal Images
+
+**ROI: Dorsum**
+
+- Surface from anterior to posterior girdle
+- Follows natural longitudinal lateral bands (when present)
+- If absent, follow body curvature as reference.
+
+Use: 
+- lizWiz_DorVen
+- lizWiz_DorVen_mdl
+
+  <img width="869" height="495" alt="image" src="https://github.com/user-attachments/assets/fb66bb20-209d-44b1-9fc6-369ebdae7af8" />
+
+---
+
+#### 2.9.2. Ventral Images
+
+**ROI: Ventral surface**
+
+- Surface between anterior and posterior girdles
+- Excludes OVS
+- Bright glares are included in UV ROI
+
+Use:
+- lizWiz_DorVen
+- lizWiz_DorVen_mdl
+
+<img width="886" height="383" alt="image" src="https://github.com/user-attachments/assets/284f273e-e64a-4434-924c-9fae4fd01224" />
+
+
+---
+
+#### 2.9.3. Lateral Images
+
+Lateral photographs contain two biologically distinct ROIs:
+
+- Flank
+- Outer Ventral Scales (OVS)
+
+For lateral images:
+
+1. Initially draw a polygon enclosing the **entire lateral area**:
+   - Include OVS row
+   - Include as much flank coloration as possible
+  
+<img width="886" height="614" alt="image" src="https://github.com/user-attachments/assets/2bf12249-457b-4b01-8c07-c76d81f7c2f7" />
+
+2. Draw a polygon defining the **upper boundary of the OVS**.
+   - Only the upper boundary must be precise.
+   - The lower part (outside LAT ROI) can be loosely drawn.
+
+<img width="833" height="281" alt="image" src="https://github.com/user-attachments/assets/25b0a158-d162-4401-8dc2-b7a88535be69" />
+
+2. Use:
+
+- lizWiz_Lat
+- lizWiz_Lat_mdl
+
+
+
+
