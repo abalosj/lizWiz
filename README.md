@@ -1,4 +1,5 @@
 # lizWiz pipeline
+
 Pipeline for the analysis of multispectral images using both the MICAtoolbox plugin for ImageJ and R.
 
 <img width="1024" height="1024" alt="ChatGPT Image Feb 12, 2026, 08_03_05 PM" src="https://github.com/user-attachments/assets/ba4d527c-39f4-4b0f-a76a-1fd098b8437b" />
@@ -50,6 +51,7 @@ The workflow consists of three main steps:
 ---
 
 ## 1. Step 1: Generate multispectral images (.mspec) – *ImageJ*
+
 ## Overview
 
 ---
@@ -88,7 +90,6 @@ Recommended settings:
 Further documentation:  
 https://www.empiricalimaging.com/knowledge-base/creating-a-calibrated-image/
 
-
 <img width="300" height="650" alt="fig1" src="https://github.com/user-attachments/assets/16db0d21-c957-4871-a9dd-e5210362e692" />
 
 Fig. 1. Generate mspec menu options used for lizWiz pipeline.
@@ -113,7 +114,7 @@ ROI codes:
 - l = Left flank  
 - r = Right flank  
 
-Important:
+Important:  
 If a locality was sampled multiple times within the same year, include month in the ID:
 
 - e77Sep  
@@ -171,6 +172,7 @@ To load:
 Plugins > MicaToolbox > Load Multispectral Image
 
 <img width="4376" height="1644" alt="5channelsUVVIS" src="https://github.com/user-attachments/assets/0a5964bc-54a5-40e3-b0a0-b8a8c554fb66" />
+
 Fig.2. Five grayscale images corresponding to five colour channels specific to your photographic set-up
 
 ---
@@ -207,15 +209,17 @@ Search the folder where you generated the new .mspec files
 Images where one (typically the UV standard) was overexposed will ge tagged by a .log file specifying the problematic standard(s) and channel(s).
 
 e.g. 
-pit_2025_bar_nf03_d_ VI  80% standard over-exposed in the R channel
-pit_2025_bar_nf03_d_ UV  80% standard over-exposed in the R channel
+
+pit_2025_bar_nf03_d_ VI  80% standard over-exposed in the R channel  
+pit_2025_bar_nf03_d_ UV  80% standard over-exposed in the R channel  
 
 Advice: Erase the .mspec files of overexposed images and generate new ones using only the 25% standard.
 
 ---
 
-## 2. Step 2. Processing the `.mspec` Files with lizWiz (ImageJ) 
-## Overviewç
+## 2. Step 2. Processing the `.mspec` Files with lizWiz (ImageJ)
+
+## Overview
 
 ---
 
@@ -257,7 +261,9 @@ Download the following files:
 - `MLW_DorVen_legacy.ijm`
 - `MLW_Lat_legacy.ijm`
 
-Copy these files into: ImageJ > Plugins
+Copy these files into:
+
+ImageJ > Plugins
 
 Restart ImageJ (or run `Help > Refresh Menus`).  
 The macros will now appear under the **Plugins** tab.
@@ -331,10 +337,11 @@ Converted channels:
 #### 2.4.3. Mapping Accuracy
 
 Accuracy is measured as:
-   - Correlation (R²) between:
-     - Direct cone-catch estimates  
-     - Cone-catch values predicted from camera response
-     - 
+- Correlation (R²) between:
+  - Direct cone-catch estimates  
+  - Cone-catch values predicted from camera response
+  - 
+
 All mapping models achieved:
 
 R² > 0.99 per channel
@@ -354,7 +361,6 @@ Copy spectral sensitivity `.csv` files into:
 
 ImageJ\plugins\Cone Mapping\Cameras
 
-
 For VIS and UV+VIS calibration:
 
 - `Olympus_0_Silver_Novoflex_300-700.csv`
@@ -365,7 +371,6 @@ For VIS and UV+VIS calibration:
 Copy receptor `.csv` files into:
 
 Plugins > micaToolbox > Camera Calibration > Generate Cone Mapping Model from Spectral Sensitivities
-
 
 Ensure wavelength ranges match (e.g., 300–700 nm).
 
@@ -525,6 +530,7 @@ Unlike a global threshold (one value for the whole image), adaptive thresholding
 
 This makes AT robust to shadows, gradients, and lighting heterogeneity, which are common in field photography.
 
+---
 
 #### 2.6.1. How Adaptive Thresholding Works
 
@@ -553,6 +559,8 @@ Local pixel value < Threshold = Included in colour cluster (e.g. UV or Mel)
 
 Local pixel value > Threshold = Joined with neighbouring pixels.
 
+---
+
 #### 2.6.2. Parameter Effects
 
 Default values used in legacy lizWiz versions:
@@ -562,11 +570,9 @@ Default values used in legacy lizWiz versions:
 
 All three parameters regulate sensitivity to fine-scale contrast.
 
-Reducing any parameter increases sensitivity to small intensity differences,
-resulting in higher fragmentation of dark areas.
+Reducing any parameter increases sensitivity to small intensity differences, resulting in higher fragmentation of dark areas.
 
-Increasing any parameter reduces sensitivity to fine-scale variation,
-resulting in smoother segmentation and fusion of neighbouring dark regions.
+Increasing any parameter reduces sensitivity to fine-scale variation, resulting in smoother segmentation and fusion of neighbouring dark regions.
 
 If you are having trouble to make lizWiz detect small-scale details:
 - Decrease Low-Pass value
@@ -624,13 +630,13 @@ Use:
 - lizWiz_DorVen
 - lizWiz_DorVen_mdl
 
-  <img width="869" height="495" alt="image" src="https://github.com/user-attachments/assets/fb66bb20-209d-44b1-9fc6-369ebdae7af8" />
+<img width="869" height="495" alt="image" src="https://github.com/user-attachments/assets/fb66bb20-209d-44b1-9fc6-369ebdae7af8" />
 
 #### 2.8.2. Ventral Images
 
 **ROI: Ventral surface**
 
-- Surface between anterior and posterior girdles
+- Surface between anterior and posterior girdle
 - Excludes OVS
 - Bright glares are included in UV ROI
 
@@ -652,7 +658,7 @@ For lateral images:
 1. Initially draw a polygon enclosing the **entire lateral area**:
    - Include OVS row
    - Include as much flank coloration as possible
-  
+
 <img width="886" height="614" alt="image" src="https://github.com/user-attachments/assets/2bf12249-457b-4b01-8c07-c76d81f7c2f7" />
 
 2. Draw a polygon defining the **upper boundary of the OVS**.
@@ -677,7 +683,6 @@ Each processed `.mspec` image generates one subfolder inside the selected output
 Subfolder name format:
 
 mspec_filename + cc
-
 
 The contents depend on whether the image was processed using `lizWiz-DorVen` or `lizWiz-Lat`.
 
@@ -727,7 +732,6 @@ These allow:
 
 Area_all_rois_*.csv
 
-
 Contains:
 
 - Area (mm²) of all contours
@@ -741,7 +745,8 @@ Note: The filename may append `uv.2` because the data are derived from the UV ma
 ##### 4. Particle-Level Shape Descriptors
 
 Two files:
-Area_by_particle_mel2.csv
+
+Area_by_particle_mel2.csv  
 Area_by_particle_uv.2.csv
 
 Contain per-particle measurements for:
@@ -759,7 +764,8 @@ Contain per-particle measurements for:
 ##### 5. Particle Summary Files
 
 Two files:
-Summary_mel2.csv
+
+Summary_mel2.csv  
 Summary_uv.2.csv
 
 Contain:
@@ -857,6 +863,7 @@ https://vimeo.com/890630467/b5aa97e359?share=copy
 ---
 
 ## 3. Step 3. Extract and Organize Data from lizWiz Output -- R scripts
+
 ## Overview
 
 ---
@@ -873,8 +880,9 @@ Script names may change over time, but their logic remains the same.
 
 ---
 
-### 3.1. Script 1: Extracting lizWiz Output (One Row per Colour Cluster)  
-### `01_eo_outLizWiz_JA_aug25.R`  
+### 3.1. Script 1: Extracting lizWiz Output (One Row per Colour Cluster)
+
+### `01_eo_outLizWiz_JA_aug25.R`
 
 #### 3.1.1. Purpose
 
@@ -924,17 +932,17 @@ The key requirement is that `.mspec` filenames were correctly formatted (see nam
    - Merging across datasets
    - Linking to behavioural or ecological data
    - Avoiding duplication
-  
+
 ---
 
 #### 3.1.4. Output of Script 1:
 
 A dataframe with:
 
-  - **One row per ROI and colour cluster**:
-  - Colour cluster (`uv`, `mel`, `col`, `all`).
-  - Per ROI (`l_ovs`, `l_flk`, `r_ovs`, `r_flk`, `v`, `d`). 
-  - 4 colour clusters × 6 ROIs = 24 rows per individual, labelled by `unique_identifier`
+- **One row per ROI and colour cluster**:
+- Colour cluster (`uv`, `mel`, `col`, `all`).
+- Per ROI (`l_ovs`, `l_flk`, `r_ovs`, `r_flk`, `v`, `d`). 
+- 4 colour clusters × 6 ROIs = 24 rows per individual, labelled by `unique_identifier`
 
 ---
 
@@ -964,7 +972,9 @@ Confirm that:
 ---
 
 ### 3.2. Script 2: Quality Control and Computation of Colour Variables (One Row per Individual Lizard)
-### `02_QC_computeVars_outLizWiz_JA_aug25.R` 
+
+### `02_QC_computeVars_outLizWiz_JA_aug25.R`
+
 ### (This script may be renamed in future versions.)
 
 ---
@@ -1035,15 +1045,14 @@ Scaled luminance:
 
 lum.s = lum / 4
 
-
 Range: 0–1
 
 ##### b. Relative Reflectance (Waveband-Specific Chroma)
 
-u = UV_mean / lum
-s = SW_mean / lum
-m = MW_mean / lum
-l = LW_mean / lum
+u = UV_mean / lum  
+s = SW_mean / lum  
+m = MW_mean / lum  
+l = LW_mean / lum  
 
 so that:
 
@@ -1089,7 +1098,7 @@ Rationale:
 
 Flag stored in:
 
-FLAG = 0 (problematic)
+FLAG = 0 (problematic)  
 FLAG = 1 (valid)
 
 ##### b. Type II Errors  
@@ -1129,7 +1138,7 @@ Detection uses two criteria within the same ROI:
 
 Δlum = uv_lum.s − col_lum.s
 
-#### 2. UV chromatic deviation (u-residuals)
+##### 2. UV chromatic deviation (u-residuals)
 
 Flag if:
 
@@ -1185,7 +1194,7 @@ Figure TCS. Tetrahedral colour space. a) Schematic representation of the geometr
 
 Raw `pavo` angles are rotated for statistical usability.
 
-####### a. θ (h.thetac)
+###### a. θ (h.thetac)
 
 - Horizontal LMS angle
 - Re-oriented 90°
@@ -1194,12 +1203,11 @@ Raw `pavo` angles are rotated for statistical usability.
 - Mid → green
 - High → red
 
-
 <img width="886" height="397" alt="image" src="https://github.com/user-attachments/assets/82b21cb9-ac53-43dc-9fb4-d29a4023e08a" />
 
 Figure h.thetac. Correction applied to the calculation of the θ angle (radians). Left) Top view of the TCS from the UV vertex. As calculated by pavo, the variable h.theta corresponds to the θ angle in the XY plane of the TCS (relative variation among lms channels). However, by default the reference positive X axis points towards the edge between the l and m vertices, and angles are estimated changing direction of rotation. This defines two areas in the triangle causing some colour vectors to have a positive sign θ angle (shaded area, anticlockwise) and others a negative sign θ angle (unshaded area, clockwise angles). Unfortunately this causes some colour stimuli sitting close in the TCS to have artefactually large differences in θ angle. Right) To get more statistically treatable values for θ angle, the R script rotates the reference axis 90º so that it points to the midpoint in the l-s edge, and estimates θ angle always using the same direction of rotation. The new θ angle (h.thetac) ranges from 0-2π and matches the behaviour of the commonly used definition of hue as the wavelength of peak reflectance (λmax),  taking low values with blue hues, intermediate values with green hues, and high values with red hues.
 
-####### b. φ (h.phic)
+###### b. φ (h.phic)
 
 - Elevation angle (UV contribution)
 - Range: 0–π
@@ -1286,7 +1294,7 @@ Hemingson, C. R., Cowman, P. F., & Bellwood, D. R. (2024). Analysing biological 
 
 Kelber A, Osorio D. (2010). From spectral information to animal colour vision: Experiments and concepts. Proceedings of the Royal Society B: Biological Sciences 277:1617–1625.
 
-de la Cruz F, Pérez i de Lanuza G, Font E. (2023). Signalling on islands : the case of Lilford ’ s wall lizard ( Podarcis lilfordi gigliolii ) from Dragonera. Biological Journal of the Linnean Society XX:1–20.
+de la Cruz F, Pérez i de Lanuza G, Font E. (2023). Signalling on islands : the case of Lilford ’ s wall lizard ( Podarcis lilfordi gigliolii ) from Dragonera. Biological Journal of the Linnean Society XX:1–20.
 
 Martin M, Le Galliard JF, Meylan S, Loew ER. (2015). The importance of ultraviolet and near-infrared sensitivity for visual discrimination in two species of lacertid lizards. Journal of Experimental Biology 218:458–465.
 
@@ -1303,8 +1311,6 @@ van den Berg, C. P., Troscianko, J., Endler, J. A., Marshall, N. J., & Cheney, K
 Vorobyev M, Osorio D. (1998). Receptor noise as a determinant of colour thresholds. Proceedings of the Royal Society of London Series B: Biological Sciences 265:351–358.
 
 Vorobyev M, Osorio D, Bennett ATD, Marshall NJ, Cuthill IC. (1998). Tetrachromacy, oil droplets and bird plumage colours. Journal of Comparative Physiology - A Sensory, Neural, and Behavioral Physiology 183:621–633.
-
-
 
 
 
