@@ -52,6 +52,8 @@ The workflow consists of three main steps:
 ## 1. Step 1: Generate multispectral images (.mspec) – *ImageJ*
 ## Overview
 
+---
+
 In this step we use **MICAtoolbox** in ImageJ to normalize, calibrate, and align paired VIS + UV photographs (RAW format).
 
 The lizWiz macro requires `.mspec` files generated using:
@@ -213,7 +215,9 @@ Advice: Erase the .mspec files of overexposed images and generate new ones using
 ---
 
 ## 2. Step 2. Processing the `.mspec` Files with lizWiz (ImageJ) 
-## Overview
+## Overviewç
+
+---
 
 lizWiz (Multispectral Lizard Wizard) is an ImageJ macro designed to process multispectral `.mspec` images and extract objective measurements of:
 
@@ -482,11 +486,7 @@ For each image, the macro:
     - Closes all images/tables.
     - Proceeds to next file.
 
----
-
 #### 2.5.1. Differences in lizWiz-Lat (Lateral Images)
-
----
 
 For lateral images, segmentation includes two biologically distinct regions:
 
@@ -681,11 +681,15 @@ mspec_filename + cc
 
 The contents depend on whether the image was processed using `lizWiz-DorVen` or `lizWiz-Lat`.
 
+---
+
 #### 2.9.1. Output Files — lizWiz-DorVen
 
 Each analysed dorsal or ventral image generates **10 files** inside its output subfolder.
 
 Inside this subfolder, there will be another folder called `pattern_measurements` with results from user-customised AT.
+
+---
 
 ##### 1. Scale Bar and Log File
 
@@ -796,6 +800,8 @@ To reload:
 
 #### 2.9.2. Output Files — lizWiz-Lat
 
+---
+
 Lateral images generate **21 files** due to separate processing of:
 
 - OVS region (`_ovs`)
@@ -853,6 +859,8 @@ https://vimeo.com/890630467/b5aa97e359?share=copy
 ## 3. Step 3. Extract and Organize Data from lizWiz Output -- R scripts
 ## Overview
 
+---
+
 Processing the lizWiz output requires two R scripts:
 
 1. `01_eo_outLizWiz_JA_aug25.R`
@@ -878,6 +886,8 @@ Do **not** compute derived colour variables at this stage.
 
 The objective here is data extraction and structural validation only.
 
+---
+
 ### 3.1.2. Input for Script 1
 
 All lizWiz output subfolders can be stored in a **single directory**, regardless of:
@@ -890,6 +900,8 @@ All lizWiz output subfolders can be stored in a **single directory**, regardless
 All necessary metadata are encoded in the filenames.
 
 The key requirement is that `.mspec` filenames were correctly formatted (see naming section).
+
+---
 
 #### 3.1.3. What Script 1 does:
 
@@ -912,6 +924,8 @@ The key requirement is that `.mspec` filenames were correctly formatted (see nam
    - Merging across datasets
    - Linking to behavioural or ecological data
    - Avoiding duplication
+  
+---
 
 #### 3.1.4. Output of Script 1:
 
@@ -940,8 +954,6 @@ Missing outputs may indicate:
 - OVS not drawn properly
 - Naming inconsistencies
 
----
-
 ##### 2. Which lizards lack which ROIs?
 
 Confirm that:
@@ -951,10 +963,337 @@ Confirm that:
 
 ---
 
+### 3.2. Script 2: Quality Control and Computation of Colour Variables (One Row per Individual Lizard)
+### `02_QC_computeVars_outLizWiz_JA_aug25.R` 
+### (This script may be renamed in future versions.)
+
+---
+
+### Purpose
+
+This script performs two main tasks:
+
+1. **Quality control (QC)**  
+   - Detects and corrects non-meaningful data generated during segmentation  
+   - Flags suspicious clusters  
+   - Standardises cluster behaviour across ROIs
+
+2. **Computation of spectral variables**  
+   - Computes luminance  
+   - Computes waveband-specific chroma (u, s, m, l)  
+   - Computes hue and saturation using the tetrahedral colour space (TCS)
+
+The output is a dataframe with:
+
+- **One row per individual**
+- >300 columns
+- Morphology + colour + pattern descriptors
+
+---
+
+# Input Requirements
+
+The script expects a dataframe with:
+
+- **One row per colour cluster**
+- One `unique_identifier` per individual  
+- Required columns:
+
+| Column | Description |
+|---------|-------------|
+| `unique_identifier` | species_year_locality_bagName |
+| `Label` | lizWiz cluster label with info on ROI and colour cluster (i.e. uv, mel, col, all)|
+| `UV_mean`, `SW_mean`, `MW_mean`, `LW_mean` | Mean reflectance per waveband |
+| `Area` | Cluster area (mm²) |
+| `Count` | Number of blobs per colour clsuter|
+
+---
+
+# 4.1. Computation of usml and Luminance
+
+lizWiz provides 4 reflectance bins per cluster:
+
+- UV (300–399 nm)
+- SW (400–499 nm)
+- MW (500–599 nm)
+- LW (600–700 nm)
+
+### Luminance
+
+Total reflectance:
+
+lum = UV_mean + SW_mean + MW_mean + LW_mean
+
+Scaled luminance:
+
+lum.s = lum / 4
 
 
+Range: 0–1
+
+---
+
+### Relative Reflectance (Waveband-Specific Chroma)
+
+u = UV_mean / lum
+s = SW_mean / lum
+m = MW_mean / lum
+l = LW_mean / lum
+
+so that:
+
+u+s+m+l = 1
+
+and each ranges from 0–1.
+
+These variables (usml):
+
+- Describe waveband-specific chroma
+- Control for achromatic component of colour
+- Are used as coordinates in tetrahedral colour space (TCS)
+
+---
+
+# 4.2. Correcting Non-Meaningful Observations
+
+This QC step is mandatory.
+
+Two main error types occur in lizWiz output:
+
+---
+
+## Type I Errors  
+### (Cluster absent or below size threshold)
+
+When lizWiz fails to detect valid UV or Mel particles, it may store:
+
+- Copy of "all" cluster
+- Largest sub-threshold particle
+- Tiny artefact
+
+Default correction:
+
+- Set `Area = 0`
+- Set `Count = 0`
+- Replace usml values with those of `col` cluster in same ROI
+
+Rationale:
+
+- Area and Count must reflect cluster absence
+- Replacing colour with NA would remove individuals
+- Replacing with zero would create artificial black
+- Copying `col` preserves natural colour context
+
+Flag stored in:
+
+FLAG = 0 (problematic)
+FLAG = 1 (valid)
 
 
+---
+
+## Type II Errors  
+### (Processing failure; no warning tag)
+
+Symptoms:
+
+- `Area = 0`
+- Channel values = NaN
+- No explicit label tag
+
+Rare (~0.09% in P. pityusensis dataset).
+
+Always in flanks and in lizards with very little UV or mel.
+
+Detected automatically and flagged.
+
+Default handling:
+
+- Same correction strategy as Type I
+
+---
+
+# 4.3. Detecting UV Glare Artefacts
+
+Some UV clusters may reflect glare rather than true UV pigmentation.
+
+Glare characteristics:
+
+- Very high luminance
+- Flat spectral profile
+- No corresponding increase in u channel chroma
+
+Detection uses two criteria within the same ROI:
+
+### 1. Excess UV luminance
+
+Δlum = uv_lum.s − col_lum.s
+
+---
+
+### 2. UV chromatic deviation (u-residuals)
+
+Flag if:
+
+- u value lower than expected relative to adjacent `col` cluster
+- Below 50% quantile of residuals
+
+---
+
+### Glare Flag
+
+A cluster is flagged as glare when:
+
+- Δlum unusually high  
+**AND**
+- u-residual unusually low
+
+Stored as:
+
+glareFlag = TRUE / FALSE
 
 
+---
+
+# 4.4. Computing Hue and Saturation (Tetrahedral Colour Space)
+
+Colour is decomposed into:
+
+- **Luminance**
+- **Hue**
+- **Saturation**
+
+Using the `pavo` R package.
+
+---
+
+## Tetrahedral Colour Space (TCS)
+
+- 3D space
+- Four vertices = maximal stimulation of u, s, m, l
+- Centre = achromatic point (equal stimulation)
+
+Each colour cluster is represented as a vector:
+
+- Direction → Hue
+- Length → Saturation
+
+---
+
+## Angular Corrections
+
+Raw `pavo` angles are rotated for statistical usability.
+
+### θ (h.thetac)
+
+- Horizontal LMS angle
+- Re-oriented 90°
+- Range: 0–2π
+- Low → blue
+- Mid → green
+- High → red
+
+---
+
+### φ (h.phic)
+
+- Elevation angle (UV contribution)
+- Range: 0–π
+- > π/2 → strong UV component
+
+---
+
+### Saturation
+
+r.ac
+
+
+Distance from achromatic centre  
+Scaled to hue-specific maximum  
+Range: 0–1
+
+---
+
+# Output of QC Script
+
+Final dataframe:
+
+- One row per individual
+- >300 columns
+- Includes morphology + colour
+
+---
+
+## Core Identifier Columns
+
+- `unique_identifier`
+- `bagCode`
+- `sp`
+- `loc`
+- `year`
+- Morphological measurements (svl, mass, hl, etc.)
+
+---
+
+## Colour Variable Naming Scheme
+
+ROI.cluster_variable
+
+Example:
+
+lovs.uv_blobs
+rovs.col_h.thetac
+d.mel_lum.s
+
+---
+
+## ROI Codes
+
+- `lovs` = Left OVS
+- `rovs` = Right OVS
+- `lflk` = Left Flank
+- `rflk` = Right Flank
+- `v` = Ventral
+- `d` = Dorsal
+- `OVS` = Average OVS (both sides)
+- `flk` = Average Flanks (both sides)
+
+---
+
+## Colour Clusters
+
+- `uv`  → UV-bright cluster
+- `mel` → Dark (melanin-associated) cluster
+- `col` → Non-UV / non-mel background
+- `all` → Entire ROI
+- `coluv` → Area-weighted combination of uv + col
+
+---
+
+## Example Variables (OVS ROI)
+
+| Variable | Meaning |
+|-----------|----------|
+| `OVS.uv_blobs` | Number of UV blobs |
+| `OVS.uv_u` | Relative UV reflectance |
+| `OVS.uv_lum.s` | Luminance |
+| `OVS.uv_h.thetac` | Hue (LMS axis) |
+| `OVS.uv_h.phic` | Hue (UV axis) |
+| `OVS.uv_r.ac` | Saturation |
+| `OVS.uv_a.mm` | Cluster area (mm²) |
+| `OVS.uv_a.rel` | Relative area (0–1) |
+| `OVS.uv_log.brk` | Log(fragmentation index) |
+| `OVS.uv_FLAG` | Cluster corrected (0/1) |
+| `OVS.uv_glareFlag` | Suspected glare (TRUE/FALSE) |
+
+---
+
+## Final Note
+
+After QC:
+
+- The dataset is biologically meaningful
+- Artefacts are flagged
+- Colour metrics are statistically tractable
+- Ready for modelling and hypothesis testing
 
