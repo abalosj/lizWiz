@@ -888,7 +888,7 @@ The objective here is data extraction and structural validation only.
 
 ---
 
-### 3.1.2. Input for Script 1
+#### 3.1.2. Input for Script 1
 
 All lizWiz output subfolders can be stored in a **single directory**, regardless of:
 
