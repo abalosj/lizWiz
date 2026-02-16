@@ -969,7 +969,7 @@ Confirm that:
 
 ---
 
-### Purpose
+### 3.2.1. Purpose
 
 This script performs two main tasks:
 
@@ -986,12 +986,19 @@ This script performs two main tasks:
 The output is a dataframe with:
 
 - **One row per individual**
-- >300 columns
-- Morphology + colour + pattern descriptors
+- > 300 columns
+- Identity + colour + pattern descriptors
+
+After QC:
+
+- The dataset is biologically meaningful
+- Artefacts are flagged
+- Colour metrics are statistically tractable
+- Ready for modelling and hypothesis testing
 
 ---
 
-# Input Requirements
+### 3.2.2. Input Requirements
 
 The script expects a dataframe with:
 
@@ -1005,11 +1012,11 @@ The script expects a dataframe with:
 | `Label` | lizWiz cluster label with info on ROI and colour cluster (i.e. uv, mel, col, all)|
 | `UV_mean`, `SW_mean`, `MW_mean`, `LW_mean` | Mean reflectance per waveband |
 | `Area` | Cluster area (mm²) |
-| `Count` | Number of blobs per colour clsuter|
+| `Count` | Number of blobs per colour cluster|
 
 ---
 
-# 4.1. Computation of usml and Luminance
+### 3.2.3. Computation of usml and Luminance
 
 lizWiz provides 4 reflectance bins per cluster:
 
@@ -1018,7 +1025,7 @@ lizWiz provides 4 reflectance bins per cluster:
 - MW (500–599 nm)
 - LW (600–700 nm)
 
-### Luminance
+#### a. Luminance
 
 Total reflectance:
 
@@ -1031,9 +1038,7 @@ lum.s = lum / 4
 
 Range: 0–1
 
----
-
-### Relative Reflectance (Waveband-Specific Chroma)
+#### b. Relative Reflectance (Waveband-Specific Chroma)
 
 u = UV_mean / lum
 s = SW_mean / lum
@@ -1054,16 +1059,14 @@ These variables (usml):
 
 ---
 
-# 4.2. Correcting Non-Meaningful Observations
+### 3.2.4. Correcting Non-Meaningful Observations
 
 This QC step is mandatory.
 
 Two main error types occur in lizWiz output:
 
----
-
-## Type I Errors  
-### (Cluster absent or below size threshold)
+#### a. Type I Errors  
+#### (Cluster absent or below size threshold)
 
 When lizWiz fails to detect valid UV or Mel particles, it may store:
 
@@ -1089,11 +1092,8 @@ Flag stored in:
 FLAG = 0 (problematic)
 FLAG = 1 (valid)
 
-
----
-
-## Type II Errors  
-### (Processing failure; no warning tag)
+#### b. Type II Errors  
+#### (Processing failure; no warning tag)
 
 Symptoms:
 
@@ -1113,7 +1113,7 @@ Default handling:
 
 ---
 
-# 4.3. Detecting UV Glare Artefacts
+### 3.2.5. Detecting UV Glare Artefacts
 
 Some UV clusters may reflect glare rather than true UV pigmentation.
 
@@ -1125,20 +1125,16 @@ Glare characteristics:
 
 Detection uses two criteria within the same ROI:
 
-### 1. Excess UV luminance
+#### 1. Excess UV luminance
 
 Δlum = uv_lum.s − col_lum.s
 
----
-
-### 2. UV chromatic deviation (u-residuals)
+#### 2. UV chromatic deviation (u-residuals)
 
 Flag if:
 
 - u value lower than expected relative to adjacent `col` cluster
 - Below 50% quantile of residuals
-
----
 
 ### Glare Flag
 
@@ -1152,10 +1148,13 @@ Stored as:
 
 glareFlag = TRUE / FALSE
 
+<img width="886" height="418" alt="image" src="https://github.com/user-attachments/assets/2e1fc212-5e62-4043-ae8a-0ab541107c9d" />
+
+Fig. Glare Flag. Visual demonstration of the criteria used to identify glare-affected UV clusters in the right OVS ROI (rovs). Left: Relationship between UV and col luminance, with colour indicating how much UV chroma (rovs.uv_u) deviates from the level expected based on the adjacent col cluster (rovs.col_u). Right: Clusters flagged as likely glare (red), defined as having disproportionately high luminance in the UV cluster (> 2 SD above col) but reduced UV chroma relative to the col (u-residual below the median).
 
 ---
 
-# 4.4. Computing Hue and Saturation (Tetrahedral Colour Space)
+### 3.2.6. Computing Hue and Saturation (Tetrahedral Colour Space)
 
 Colour is decomposed into:
 
@@ -1167,7 +1166,7 @@ Using the `pavo` R package.
 
 ---
 
-## Tetrahedral Colour Space (TCS)
+#### 1. Tetrahedral Colour Space (TCS)
 
 - 3D space
 - Four vertices = maximal stimulation of u, s, m, l
@@ -1178,13 +1177,15 @@ Each colour cluster is represented as a vector:
 - Direction → Hue
 - Length → Saturation
 
----
+<img width="884" height="411" alt="image" src="https://github.com/user-attachments/assets/810e311a-833f-416f-9ba5-0f8c6e764418" />
 
-## Angular Corrections
+Figure TCS. Tetrahedral colour space. a) Schematic representation of the geometric definition of hue and saturation variables in the TCS. Each colour is a point in the tetrahedron determined by the relative stimulation of the four cone color channels—u, s, m, and l. The achromatic point of equivalent stimulation of all channels is at the origin, and the ultraviolet channel, u or , is along the Z-axis (Endler and Mielke 2005). Angle θ is the horizontal angle in the XY plane from the positive X-axis to the color vector. It describes variation in the sml plane (i.e. the human visible range). Angle φ is the vertical, elevation angle from the X-Y plane at the origin to the color vector. It describes variation in hue related with the UV component of colour. θ and φ are analogous to longitude and latitude, respectively. The length of the color vector (distance from achromatic center to colour stimuli) is given by r. Together, θ and φ describe the hue, or the direction, of the colour vector, and r is a measure of saturation, which describes how different a color is from achromatic gray. b) Pooled representation of all datapoints in the P. pityusensis dataset, coded by colour cluster (red = all, purple = uv, black = mel, green = col).
+
+##### 1.a. Hue & Angular Corrections
 
 Raw `pavo` angles are rotated for statistical usability.
 
-### θ (h.thetac)
+###### a. θ (h.thetac)
 
 - Horizontal LMS angle
 - Re-oriented 90°
@@ -1193,20 +1194,20 @@ Raw `pavo` angles are rotated for statistical usability.
 - Mid → green
 - High → red
 
----
 
-### φ (h.phic)
+<img width="886" height="397" alt="image" src="https://github.com/user-attachments/assets/82b21cb9-ac53-43dc-9fb4-d29a4023e08a" />
+
+Figure h.thetac. Correction applied to the calculation of the θ angle (radians). Left) Top view of the TCS from the UV vertex. As calculated by pavo, the variable h.theta corresponds to the θ angle in the XY plane of the TCS (relative variation among lms channels). However, by default the reference positive X axis points towards the edge between the l and m vertices, and angles are estimated changing direction of rotation. This defines two areas in the triangle causing some colour vectors to have a positive sign θ angle (shaded area, anticlockwise) and others a negative sign θ angle (unshaded area, clockwise angles). Unfortunately this causes some colour stimuli sitting close in the TCS to have artefactually large differences in θ angle. Right) To get more statistically treatable values for θ angle, the R script rotates the reference axis 90º so that it points to the midpoint in the l-s edge, and estimates θ angle always using the same direction of rotation. The new θ angle (h.thetac) ranges from 0-2π and matches the behaviour of the commonly used definition of hue as the wavelength of peak reflectance (λmax),  taking low values with blue hues, intermediate values with green hues, and high values with red hues.
+
+###### b. φ (h.phic)
 
 - Elevation angle (UV contribution)
 - Range: 0–π
 - > π/2 → strong UV component
 
----
-
-### Saturation
+##### 1.b. Saturation
 
 r.ac
-
 
 Distance from achromatic centre  
 Scaled to hue-specific maximum  
@@ -1214,40 +1215,29 @@ Range: 0–1
 
 ---
 
-# Output of QC Script
+### 3.2.7. Output of QC Script
 
-Final dataframe:
-
-- One row per individual
-- >300 columns
-- Includes morphology + colour
-
----
-
-## Core Identifier Columns
+#### 1. Core Identifier Columns
 
 - `unique_identifier`
 - `bagCode`
 - `sp`
 - `loc`
 - `year`
-- Morphological measurements (svl, mass, hl, etc.)
 
----
-
-## Colour Variable Naming Scheme
+#### 2. Colour Variable Naming Scheme
 
 ROI.cluster_variable
 
 Example:
 
 lovs.uv_blobs
+
 rovs.col_h.thetac
+
 d.mel_lum.s
 
----
-
-## ROI Codes
+##### a. ROI Codes
 
 - `lovs` = Left OVS
 - `rovs` = Right OVS
@@ -1258,9 +1248,7 @@ d.mel_lum.s
 - `OVS` = Average OVS (both sides)
 - `flk` = Average Flanks (both sides)
 
----
-
-## Colour Clusters
+##### b. Colour Clusters
 
 - `uv`  → UV-bright cluster
 - `mel` → Dark (melanin-associated) cluster
@@ -1268,9 +1256,7 @@ d.mel_lum.s
 - `all` → Entire ROI
 - `coluv` → Area-weighted combination of uv + col
 
----
-
-## Example Variables (OVS ROI)
+##### c. Example Variables (OVS ROI)
 
 | Variable | Meaning |
 |-----------|----------|
@@ -1288,12 +1274,37 @@ d.mel_lum.s
 
 ---
 
-## Final Note
+## 4. Key References
 
-After QC:
+---
 
-- The dataset is biologically meaningful
-- Artefacts are flagged
-- Colour metrics are statistically tractable
-- Ready for modelling and hypothesis testing
+Cooney CR, Varley ZK, Nouri LO, Moody CJA, Jardine MD, Thomas GH. (2019). Sexual selection predicts the rate and direction of colour divergence in a large avian radiation. Nature Communications 10:1773.
+
+Endler JA. (1990). On the measurement and classification of colour in studies of animal colour patterns. Biological Journal of the Linnean Society 41:315–352.
+
+Hemingson, C. R., Cowman, P. F., & Bellwood, D. R. (2024). Analysing biological colour patterns from digital images: An introduction to the current toolbox. Ecology and Evolution, 14: e11045.
+
+Kelber A, Osorio D. (2010). From spectral information to animal colour vision: Experiments and concepts. Proceedings of the Royal Society B: Biological Sciences 277:1617–1625.
+
+de la Cruz F, Pérez i de Lanuza G, Font E. (2023). Signalling on islands : the case of Lilford ’ s wall lizard ( Podarcis lilfordi gigliolii ) from Dragonera. Biological Journal of the Linnean Society XX:1–20.
+
+Martin M, Le Galliard JF, Meylan S, Loew ER. (2015). The importance of ultraviolet and near-infrared sensitivity for visual discrimination in two species of lacertid lizards. Journal of Experimental Biology 218:458–465.
+
+Renoult JP, Kelber A, Schaefer HM. (2017). Colour spaces in ecology and evolutionary biology. Biological Reviews 92:292–315.
+
+Stevens, M., Párraga, C. A., Cuthill, I. C., Partridge, J. C., & Troscianko, T. S. (2007). Using digital photography to study animal coloration. Biological Journal of the Linnean society, 90: 211-237.
+
+Stoddard MC, Prum RO. (2008). Evolution of avian plumage color in a tetrahedral color space: A phylogenetic analysis of new world buntings. American Naturalist 171:755–776.
+
+Troscianko, J., & Stevens, M. (2015). Image calibration and analysis toolbox–a free software suite for objectively measuring reflectance, colour and pattern. Methods in Ecology and Evolution, 6: 1320-1331.
+
+van den Berg, C. P., Troscianko, J., Endler, J. A., Marshall, N. J., & Cheney, K. L. (2020). Quantitative Colour Pattern Analysis (QCPA): A comprehensive framework for the analysis of colour patterns in nature. Methods in Ecology and Evolution, 11: 316-332.
+
+Vorobyev M, Osorio D. (1998). Receptor noise as a determinant of colour thresholds. Proceedings of the Royal Society of London Series B: Biological Sciences 265:351–358.
+
+Vorobyev M, Osorio D, Bennett ATD, Marshall NJ, Cuthill IC. (1998). Tetrachromacy, oil droplets and bird plumage colours. Journal of Comparative Physiology - A Sensory, Neural, and Behavioral Physiology 183:621–633.
+
+
+
+
 
