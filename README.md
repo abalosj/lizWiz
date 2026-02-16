@@ -969,7 +969,7 @@ Confirm that:
 
 ---
 
-### 3.2.1. Purpose
+#### 3.2.1. Purpose
 
 This script performs two main tasks:
 
@@ -998,7 +998,7 @@ After QC:
 
 ---
 
-### 3.2.2. Input Requirements
+#### 3.2.2. Input Requirements
 
 The script expects a dataframe with:
 
@@ -1016,7 +1016,7 @@ The script expects a dataframe with:
 
 ---
 
-### 3.2.3. Computation of usml and Luminance
+#### 3.2.3. Computation of usml and Luminance
 
 lizWiz provides 4 reflectance bins per cluster:
 
@@ -1025,7 +1025,7 @@ lizWiz provides 4 reflectance bins per cluster:
 - MW (500–599 nm)
 - LW (600–700 nm)
 
-#### a. Luminance
+##### a. Luminance
 
 Total reflectance:
 
@@ -1038,7 +1038,7 @@ lum.s = lum / 4
 
 Range: 0–1
 
-#### b. Relative Reflectance (Waveband-Specific Chroma)
+##### b. Relative Reflectance (Waveband-Specific Chroma)
 
 u = UV_mean / lum
 s = SW_mean / lum
@@ -1059,14 +1059,14 @@ These variables (usml):
 
 ---
 
-### 3.2.4. Correcting Non-Meaningful Observations
+#### 3.2.4. Correcting Non-Meaningful Observations
 
 This QC step is mandatory.
 
 Two main error types occur in lizWiz output:
 
-#### a. Type I Errors  
-#### (Cluster absent or below size threshold)
+##### a. Type I Errors  
+##### (Cluster absent or below size threshold)
 
 When lizWiz fails to detect valid UV or Mel particles, it may store:
 
@@ -1092,8 +1092,8 @@ Flag stored in:
 FLAG = 0 (problematic)
 FLAG = 1 (valid)
 
-#### b. Type II Errors  
-#### (Processing failure; no warning tag)
+##### b. Type II Errors  
+##### (Processing failure; no warning tag)
 
 Symptoms:
 
@@ -1113,7 +1113,7 @@ Default handling:
 
 ---
 
-### 3.2.5. Detecting UV Glare Artefacts
+#### 3.2.5. Detecting UV Glare Artefacts
 
 Some UV clusters may reflect glare rather than true UV pigmentation.
 
@@ -1125,7 +1125,7 @@ Glare characteristics:
 
 Detection uses two criteria within the same ROI:
 
-#### 1. Excess UV luminance
+##### 1. Excess UV luminance
 
 Δlum = uv_lum.s − col_lum.s
 
@@ -1136,7 +1136,7 @@ Flag if:
 - u value lower than expected relative to adjacent `col` cluster
 - Below 50% quantile of residuals
 
-### Glare Flag
+#### Glare Flag
 
 A cluster is flagged as glare when:
 
@@ -1154,7 +1154,7 @@ Fig. Glare Flag. Visual demonstration of the criteria used to identify glare-aff
 
 ---
 
-### 3.2.6. Computing Hue and Saturation (Tetrahedral Colour Space)
+#### 3.2.6. Computing Hue and Saturation (Tetrahedral Colour Space)
 
 Colour is decomposed into:
 
@@ -1166,7 +1166,7 @@ Using the `pavo` R package.
 
 ---
 
-#### 1. Tetrahedral Colour Space (TCS)
+##### 1. Tetrahedral Colour Space (TCS)
 
 - 3D space
 - Four vertices = maximal stimulation of u, s, m, l
@@ -1181,11 +1181,11 @@ Each colour cluster is represented as a vector:
 
 Figure TCS. Tetrahedral colour space. a) Schematic representation of the geometric definition of hue and saturation variables in the TCS. Each colour is a point in the tetrahedron determined by the relative stimulation of the four cone color channels—u, s, m, and l. The achromatic point of equivalent stimulation of all channels is at the origin, and the ultraviolet channel, u or , is along the Z-axis (Endler and Mielke 2005). Angle θ is the horizontal angle in the XY plane from the positive X-axis to the color vector. It describes variation in the sml plane (i.e. the human visible range). Angle φ is the vertical, elevation angle from the X-Y plane at the origin to the color vector. It describes variation in hue related with the UV component of colour. θ and φ are analogous to longitude and latitude, respectively. The length of the color vector (distance from achromatic center to colour stimuli) is given by r. Together, θ and φ describe the hue, or the direction, of the colour vector, and r is a measure of saturation, which describes how different a color is from achromatic gray. b) Pooled representation of all datapoints in the P. pityusensis dataset, coded by colour cluster (red = all, purple = uv, black = mel, green = col).
 
-##### 1.a. Hue & Angular Corrections
+###### 1.a. Hue & Angular Corrections
 
 Raw `pavo` angles are rotated for statistical usability.
 
-###### a. θ (h.thetac)
+####### a. θ (h.thetac)
 
 - Horizontal LMS angle
 - Re-oriented 90°
@@ -1199,13 +1199,13 @@ Raw `pavo` angles are rotated for statistical usability.
 
 Figure h.thetac. Correction applied to the calculation of the θ angle (radians). Left) Top view of the TCS from the UV vertex. As calculated by pavo, the variable h.theta corresponds to the θ angle in the XY plane of the TCS (relative variation among lms channels). However, by default the reference positive X axis points towards the edge between the l and m vertices, and angles are estimated changing direction of rotation. This defines two areas in the triangle causing some colour vectors to have a positive sign θ angle (shaded area, anticlockwise) and others a negative sign θ angle (unshaded area, clockwise angles). Unfortunately this causes some colour stimuli sitting close in the TCS to have artefactually large differences in θ angle. Right) To get more statistically treatable values for θ angle, the R script rotates the reference axis 90º so that it points to the midpoint in the l-s edge, and estimates θ angle always using the same direction of rotation. The new θ angle (h.thetac) ranges from 0-2π and matches the behaviour of the commonly used definition of hue as the wavelength of peak reflectance (λmax),  taking low values with blue hues, intermediate values with green hues, and high values with red hues.
 
-###### b. φ (h.phic)
+####### b. φ (h.phic)
 
 - Elevation angle (UV contribution)
 - Range: 0–π
 - > π/2 → strong UV component
 
-##### 1.b. Saturation
+###### 1.b. Saturation
 
 r.ac
 
@@ -1215,9 +1215,9 @@ Range: 0–1
 
 ---
 
-### 3.2.7. Output of QC Script
+#### 3.2.7. Output of QC Script
 
-#### 1. Core Identifier Columns
+##### 1. Core Identifier Columns
 
 - `unique_identifier`
 - `bagCode`
@@ -1225,7 +1225,7 @@ Range: 0–1
 - `loc`
 - `year`
 
-#### 2. Colour Variable Naming Scheme
+##### 2. Colour Variable Naming Scheme
 
 ROI.cluster_variable
 
@@ -1237,7 +1237,7 @@ rovs.col_h.thetac
 
 d.mel_lum.s
 
-##### a. ROI Codes
+###### a. ROI Codes
 
 - `lovs` = Left OVS
 - `rovs` = Right OVS
@@ -1248,7 +1248,7 @@ d.mel_lum.s
 - `OVS` = Average OVS (both sides)
 - `flk` = Average Flanks (both sides)
 
-##### b. Colour Clusters
+###### b. Colour Clusters
 
 - `uv`  → UV-bright cluster
 - `mel` → Dark (melanin-associated) cluster
@@ -1256,7 +1256,7 @@ d.mel_lum.s
 - `all` → Entire ROI
 - `coluv` → Area-weighted combination of uv + col
 
-##### c. Example Variables (OVS ROI)
+###### c. Example Variables (OVS ROI)
 
 | Variable | Meaning |
 |-----------|----------|
