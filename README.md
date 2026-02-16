@@ -2,7 +2,7 @@
 
 Pipeline for the analysis of multispectral images using both the MICAtoolbox plugin for ImageJ and R.
 
-<img width="1024" height="1024" alt="ChatGPT Image Feb 12, 2026, 08_03_05 PM" src="https://github.com/user-attachments/assets/ba4d527c-39f4-4b0f-a76a-1fd098b8437b" />
+<img width="1024" height="1024" alt="549016715-ba4d527c-39f4-4b0f-a76a-1fd098b8437b" src="https://github.com/user-attachments/assets/cbe15da6-ee69-476a-8a2a-8eb80ab81c65" />
 
 ## Workflow
 
@@ -858,7 +858,10 @@ Dorsal and Ventral Processing:
 https://vimeo.com/890741391/dfb012b772?share=copy  
 
 Lateral Processing:  
-https://vimeo.com/890630467/b5aa97e359?share=copy  
+https://vimeo.com/890630467/b5aa97e359?share=copy
+
+lizWiz with default + custom AT parameters
+https://vimeo.com/1165424737/b8c134c647?fl=tl&fe=ec
 
 ---
 
