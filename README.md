@@ -860,8 +860,8 @@ https://vimeo.com/890741391/dfb012b772?share=copy
 Lateral Processing:  
 https://vimeo.com/890630467/b5aa97e359?share=copy
 
-lizWiz with default + custom AT parameters
-https://vimeo.com/1165424737/b8c134c647?fl=tl&fe=ec
+lizWiz with default + custom AT parameters:
+https://vimeo.com/1165424737/b8c134c647?share=copy&fl=cl&fe=ci
 
 ---
 
