@@ -126,7 +126,7 @@ This prevents duplicated identifiers downstream.
 
 ### 1.3. Custom macros (recommended)
 
-Two custom macros (created by Halley) extend MICAtoolbox functionality:
+Three custom macros (created by Halley Cano-Fernandez & Javier Abalos) extend MICAtoolbox functionality:
 
 They:
 1. Store grey standard coordinates (improves reproducibility)
@@ -141,6 +141,12 @@ Available versions:
 - **Batch version**
   - Runs pre-prepared folders
   - Uses a separate file listing output names
+  - See: `Instructions_batch_mspecs.docx`
+ 
+- **Batch version for pics RAW files already named**
+  - Same logic as above, but runs on pictures that are already renamed with individual information
+  - Requires running the script `getListFIle.R` in the folder containing RAW files to get list of names
+  - Uses this separate file as a list of output names
   - See: `Instructions_batch_mspecs.docx`
 
 ---
