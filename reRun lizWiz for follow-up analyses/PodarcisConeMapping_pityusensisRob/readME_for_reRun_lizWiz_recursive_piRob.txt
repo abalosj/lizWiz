@@ -117,10 +117,10 @@ mspecs/
 
 outputs/
    PopulationA/
-      D/
-      V/
-      LI/
-      LD/
+     Output D/
+     Output V/
+     Output LI/
+     Output LD/
 ```
 
 Where:
